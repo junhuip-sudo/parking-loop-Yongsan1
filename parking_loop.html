@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>주차 등록 시스템</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: sans-serif;
+      background-color: #f5f5f5;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    .notice {
+      position: fixed;
+      bottom: 5px;
+      width: 100%;
+      text-align: center;
+      color: #666;
+      font-size: 13px;
+      background: rgba(255,255,255,0.8);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 처음엔 구글폼을 보여줍니다 -->
+  <iframe id="mainFrame" src="https://forms.gle/y6bFq6f7vuhWVZtX7"></iframe>
+  <div class="notice" id="msg">🚗 주차 등록 중... 5분 후 자동 초기화됩니다.</div>
+
+  <script>
+    const formURL = "https://forms.gle/y6bFq6f7vuhWVZtX7";
+    const parkingURL = "https://parking.fastfive.co.kr/login"; // ✅ 실제 주차관리 웹사이트 주소 입력
+
+    const iframe = document.getElementById("mainFrame");
+    const msg = document.getElementById("msg");
+
+    // 사용자가 폼 제출 후 '감사합니다' 페이지로 바뀌면 자동으로 주차사이트로 이동
+    const observer = new MutationObserver(() => {
+      if (iframe.src.includes("formResponse")) {
+        iframe.src = parkingURL;
+        msg.textContent = "✅ 주차등록 페이지로 이동 중... 5분 후 자동으로 초기화됩니다.";
+      }
+    });
+    observer.observe(iframe, { attributes: true, attributeFilter: ["src"] });
+
+    // 5분(300초) 후 자동으로 구글폼으로 복귀
+    setInterval(() => {
+      iframe.src = formURL;
+      msg.textContent = "⏳ 페이지가 초기화되었습니다. 다음 사용자를 위해 준비 완료!";
+    }, 300000); // 300000ms = 5분
+  </script>
+</body>
+</html>
